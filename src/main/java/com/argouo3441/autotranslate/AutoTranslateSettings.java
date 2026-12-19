@@ -7,8 +7,8 @@ import meteordevelopment.meteorclient.systems.modules.misc.BetterChat;
 public final class AutoTranslateSettings {
     public static Setting<Boolean> enabled;
     public static Setting<Boolean> ignoreSelf;
-    public static Setting<String> fromLanguage;
-    public static Setting<String> toLanguage;
+    public static Setting<SourceLanguage> fromLanguage;
+    public static Setting<Language> toLanguage;
     public static Setting<Boolean> debug;
 
     private AutoTranslateSettings() {}
