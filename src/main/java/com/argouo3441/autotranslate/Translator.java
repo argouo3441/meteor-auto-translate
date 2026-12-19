@@ -2,13 +2,16 @@ package com.argouo3441.autotranslate;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 
+import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.net.http.HttpTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.LinkedHashMap;
@@ -32,7 +35,7 @@ public final class Translator {
             t.setDaemon(true);
             return t;
         },
-        new ThreadPoolExecutor.DiscardPolicy()
+        new ThreadPoolExecutor.AbortPolicy()
     );
 
     private static final Map<String, Result> CACHE = new LinkedHashMap<>(64, 0.75f, true) {
@@ -48,6 +51,25 @@ public final class Translator {
 
     public record Result(String text, String sourceLang) {}
 
+    public static final class TranslateException extends Exception {
+        private final String tag;
+        private final boolean silent;
+
+        public TranslateException(String tag, String reason, boolean silent) {
+            super(reason);
+            this.tag = tag;
+            this.silent = silent;
+        }
+
+        public String tag() {
+            return tag;
+        }
+
+        public boolean silent() {
+            return silent;
+        }
+    }
+
     public static CompletableFuture<Result> translateAsync(String text, String sourceLang, String targetLang) {
         CompletableFuture<Result> future = new CompletableFuture<>();
         try {
@@ -55,11 +77,11 @@ public final class Translator {
                 try {
                     future.complete(translate(text, sourceLang, targetLang));
                 } catch (Throwable t) {
-                    future.complete(null);
+                    future.completeExceptionally(classify(t));
                 }
             });
         } catch (RejectedExecutionException e) {
-            future.complete(null);
+            future.completeExceptionally(new TranslateException("Queue", "Too many pending translations", false));
         }
         return future;
     }
@@ -70,7 +92,9 @@ public final class Translator {
             if (CACHE.containsKey(key)) return CACHE.get(key);
         }
 
-        if (System.currentTimeMillis() < blockedUntil) return null;
+        if (System.currentTimeMillis() < blockedUntil) {
+            throw new TranslateException("Paused", "Translation is paused after a rate limit", true);
+        }
 
         String url = "https://translate.googleapis.com/translate_a/single"
             + "?client=gtx&dt=t"
@@ -86,11 +110,15 @@ public final class Translator {
 
         HttpResponse<String> response = HTTP.send(request, HttpResponse.BodyHandlers.ofString());
 
-        if (response.statusCode() == 429 || response.statusCode() == 503) {
-            blockedUntil = System.currentTimeMillis() + BACKOFF_MS;
-            return null;
+        int status = response.statusCode();
+        if (status != 200) {
+            String reason = reasonFor(status);
+            if (status == 429 || status == 503) {
+                blockedUntil = System.currentTimeMillis() + BACKOFF_MS;
+                reason += " (pausing for " + (BACKOFF_MS / 1000) + "s)";
+            }
+            throw new TranslateException("HTTP " + status, reason, false);
         }
-        if (response.statusCode() != 200) return null;
 
         JsonArray root = JsonParser.parseString(response.body()).getAsJsonArray();
 
@@ -116,6 +144,35 @@ public final class Translator {
             CACHE.put(key, result);
         }
         return result;
+    }
+
+    private static String reasonFor(int status) {
+        return switch (status) {
+            case 400 -> "Bad request";
+            case 403 -> "Request was blocked";
+            case 429 -> "Too many HTTP requests";
+            case 503 -> "Translation service unavailable";
+            default -> "Unexpected response";
+        };
+    }
+
+    private static TranslateException classify(Throwable t) {
+        if (t instanceof TranslateException e) return e;
+        if (t instanceof InterruptedException) {
+            Thread.currentThread().interrupt();
+            return new TranslateException("Interrupted", "Translation was interrupted", true);
+        }
+        if (t instanceof HttpTimeoutException) {
+            return new TranslateException("Timeout", "The translation request timed out", false);
+        }
+        if (t instanceof IOException) {
+            return new TranslateException("Network", "Could not reach the translation service", false);
+        }
+        if (t instanceof JsonParseException || t instanceof IllegalStateException
+            || t instanceof IndexOutOfBoundsException || t instanceof ClassCastException) {
+            return new TranslateException("Parse", "Unexpected response from the translation service", false);
+        }
+        return new TranslateException("Error", t.getClass().getSimpleName(), false);
     }
 
     private static boolean sameLanguage(String detected, String target) {
