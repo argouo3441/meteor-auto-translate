@@ -69,10 +69,8 @@ public class TranslateHandler {
 
         if (body.length() < 2) return;
 
-        String from = AutoTranslateSettings.fromLanguage.get().trim();
-        if (from.isEmpty()) from = "auto";
-        String target = AutoTranslateSettings.toLanguage.get().trim();
-        if (target.isEmpty()) target = "en";
+        String from = AutoTranslateSettings.fromLanguage.get().code();
+        String target = AutoTranslateSettings.toLanguage.get().code();
 
         if (from.equalsIgnoreCase(target)) return;
 
