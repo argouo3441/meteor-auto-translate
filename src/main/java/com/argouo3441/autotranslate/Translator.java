@@ -177,6 +177,7 @@ public final class Translator {
 
     private static boolean sameLanguage(String detected, String target) {
         if (detected.isEmpty()) return false;
+        if (detected.contains("-") && target.contains("-")) return detected.equalsIgnoreCase(target);
         String a = detected.toLowerCase().split("-")[0];
         String b = target.toLowerCase().split("-")[0];
         return a.equals(b);
