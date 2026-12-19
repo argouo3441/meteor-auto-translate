@@ -33,8 +33,8 @@ BetterChat
 └─ Auto Translate
    ├─ auto-translate     master toggle, off by default
    ├─ ignore-self        don't translate your own messages, on by default
-   ├─ from               language to translate from, "auto" detects it
-   ├─ to                 language to translate into, e.g. en, tr, de, es, zh-CN
+   ├─ from               dropdown of languages, "Auto detect" by default
+   ├─ to                 dropdown of languages, English by default
    └─ debug              show a chat message when a translation fails, off by default
 ```
 
@@ -52,7 +52,8 @@ Messages longer than 20 characters are cut off with `…`. Other tags you may se
 1. Install the addon jar in your `mods` folder next to Meteor Client.
 2. Turn on the **BetterChat** module.
 3. Open its settings, expand **Auto Translate** and switch on **auto-translate**.
-4. Pick your `from` and `to` languages.
+4. Pick your `from` and `to` languages from the dropdowns. They list the languages from Google's translation
+   documentation (about 190), such as Turkish, German or Chinese (Simplified).
 
 The translation shows up as an extra line under the original message. Messages already in your target language are
 left alone.
@@ -73,6 +74,9 @@ left alone.
   and the one-minute backoff after a 429 keep this down.
 - **Terms of service.** Using the endpoint this way isn't covered by Google's official API terms. That's fine for a
   hobby addon, but for something more durable, DeepL with a user-supplied API key would be the cleaner route.
+- **The language lists are fixed.** They come from Google's documentation and are baked into the jar, so languages
+  Google adds later won't show up until the addon is updated. The regional variants French (Canadian) and Portuguese
+  (Portugal or Brazil) can only be chosen as a target, not as a source.
 - **Chat formats vary.** Sender detection is text matching and expects a separator like `>`, `:` or `»` near the
   start of the line. When it can't find one, ignore-self skips any line that mentions your username anywhere. Servers
   with unusual formats may need the patterns in `TranslateHandler` adjusted.
