@@ -52,5 +52,13 @@ public abstract class BetterChatMixin extends Module {
             .visible(() -> AutoTranslateSettings.enabled.get())
             .build()
         );
+
+        AutoTranslateSettings.debug = sgTranslate.add(new BoolSetting.Builder()
+            .name("debug")
+            .description("Shows a chat message when a translation fails, for example when you are rate limited.")
+            .defaultValue(false)
+            .visible(() -> AutoTranslateSettings.enabled.get())
+            .build()
+        );
     }
 }
