@@ -12,6 +12,8 @@ public class AutoTranslateAddon extends MeteorAddon {
     public void onInitialize() {
         LOG.info("Initializing Auto Translate (BetterChat addon)");
 
+        LanguageSettingWidget.register();
+
         MeteorClient.EVENT_BUS.subscribe(new TranslateHandler());
     }
 
