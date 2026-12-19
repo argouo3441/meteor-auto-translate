@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "com.argouo3441.autotranslate.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "BetterChatMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

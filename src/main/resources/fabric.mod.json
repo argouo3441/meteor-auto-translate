@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "auto-translate",
+  "version": "${version}",
+  "name": "Auto Translate",
+  "description": "Adds an Auto Translate section to Meteor's BetterChat module.",
+  "authors": [
+    "argouo3441"
+  ],
+  "contact": {
+    "sources": "https://github.com/argouo3441/meteor-auto-translate"
+  },
+  "icon": "assets/auto-translate/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "meteor": [
+      "com.argouo3441.autotranslate.AutoTranslateAddon"
+    ]
+  },
+  "mixins": [
+    "auto-translate.mixins.json"
+  ],
+  "custom": {
+    "meteor-client:color": "40,160,220",
+    "modmenu": {
+      "parent": {
+        "id": "meteor-client"
+      }
+    }
+  },
+  "depends": {
+    "java": ">=${jdk_version}",
+    "minecraft": "${minecraft_version}",
+    "meteor-client": "*"
+  }
+}
