@@ -1,9 +1,11 @@
 package com.argouo3441.autotranslate.mixin;
 
 import com.argouo3441.autotranslate.AutoTranslateSettings;
+import com.argouo3441.autotranslate.Language;
+import com.argouo3441.autotranslate.SourceLanguage;
 import meteordevelopment.meteorclient.settings.BoolSetting;
+import meteordevelopment.meteorclient.settings.EnumSetting;
 import meteordevelopment.meteorclient.settings.SettingGroup;
-import meteordevelopment.meteorclient.settings.StringSetting;
 import meteordevelopment.meteorclient.systems.modules.Category;
 import meteordevelopment.meteorclient.systems.modules.Module;
 import meteordevelopment.meteorclient.systems.modules.misc.BetterChat;
@@ -37,18 +39,18 @@ public abstract class BetterChatMixin extends Module {
             .build()
         );
 
-        AutoTranslateSettings.fromLanguage = sgTranslate.add(new StringSetting.Builder()
+        AutoTranslateSettings.fromLanguage = sgTranslate.add(new EnumSetting.Builder<SourceLanguage>()
             .name("from")
-            .description("Language to translate from, e.g. de, tr, es. Use \"auto\" to detect it.")
-            .defaultValue("auto")
+            .description("Language to translate from. Auto detect works out the language of each message.")
+            .defaultValue(SourceLanguage.AUTO_DETECT)
             .visible(() -> AutoTranslateSettings.enabled.get())
             .build()
         );
 
-        AutoTranslateSettings.toLanguage = sgTranslate.add(new StringSetting.Builder()
+        AutoTranslateSettings.toLanguage = sgTranslate.add(new EnumSetting.Builder<Language>()
             .name("to")
-            .description("Language to translate into, e.g. en, tr, de, es, zh-CN.")
-            .defaultValue("en")
+            .description("Language to translate into.")
+            .defaultValue(Language.ENGLISH)
             .visible(() -> AutoTranslateSettings.enabled.get())
             .build()
         );
