@@ -2,9 +2,9 @@ package com.argouo3441.autotranslate.mixin;
 
 import com.argouo3441.autotranslate.AutoTranslateSettings;
 import com.argouo3441.autotranslate.Language;
+import com.argouo3441.autotranslate.LanguageSetting;
 import com.argouo3441.autotranslate.SourceLanguage;
 import meteordevelopment.meteorclient.settings.BoolSetting;
-import meteordevelopment.meteorclient.settings.EnumSetting;
 import meteordevelopment.meteorclient.settings.SettingGroup;
 import meteordevelopment.meteorclient.systems.modules.Category;
 import meteordevelopment.meteorclient.systems.modules.Module;
@@ -39,7 +39,7 @@ public abstract class BetterChatMixin extends Module {
             .build()
         );
 
-        AutoTranslateSettings.fromLanguage = sgTranslate.add(new EnumSetting.Builder<SourceLanguage>()
+        AutoTranslateSettings.fromLanguage = sgTranslate.add(new LanguageSetting.Builder<SourceLanguage>()
             .name("from")
             .description("Language to translate from. Auto detect works out the language of each message.")
             .defaultValue(SourceLanguage.AUTO_DETECT)
@@ -47,7 +47,7 @@ public abstract class BetterChatMixin extends Module {
             .build()
         );
 
-        AutoTranslateSettings.toLanguage = sgTranslate.add(new EnumSetting.Builder<Language>()
+        AutoTranslateSettings.toLanguage = sgTranslate.add(new LanguageSetting.Builder<Language>()
             .name("to")
             .description("Language to translate into.")
             .defaultValue(Language.ENGLISH)
