@@ -9,6 +9,7 @@ public final class AutoTranslateSettings {
     public static Setting<Boolean> ignoreSelf;
     public static Setting<String> fromLanguage;
     public static Setting<String> toLanguage;
+    public static Setting<Boolean> debug;
 
     private AutoTranslateSettings() {}
 
