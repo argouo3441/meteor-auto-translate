@@ -72,7 +72,7 @@ left alone.
   silently unless **debug** is on, in which case you'll see why.
 - **Rate limits still apply per user.** A busy server with fast chat can get your IP temporarily blocked. The cache
   and the one-minute backoff after a 429 keep this down.
-- **Game crashes** Your game might crash if commands are being spammed whilst debug mode is turned on. I will work on a fix for this issue
+- **Game crashes.** Your game might crash if commands are being spammed whilst debug mode is turned on. I will work on a fix for this issue
 - **Terms of service.** Using the endpoint this way isn't covered by Google's official API terms. That's fine for a
   hobby addon, but for something more durable, DeepL with a user-supplied API key would be the cleaner route.
 - **The language lists are fixed.** They come from Google's documentation and are baked into the jar, so languages
